@@ -1,99 +1,169 @@
-# Android IP Rotator (ADB) — Technical Wiki
+# Context and overview of the research
 
-This Wiki documents the technical research behind the
-**android-ip-rotator-adb** project.
+## Purpose of this section
 
-It expands on the README and serves as a **technical knowledge base**
-focused on understanding real system behavior rather than providing
-end-user instructions.
+This page establishes the **conceptual and technical framework** of the **Android IP Rotator (ADB)** project.
 
----
+Its goal is for any technical person who lands here to be able to:
 
-## Scope of this Wiki
+- Understand the real problem being investigated
+- Know the initial hypotheses.
+- Understand the test environment.
+- Correctly interpret the conclusions.
+- Continue the research without redoing prior work.
 
-This Wiki exists to:
+This section does not describe tools or specific commands; it defines **the why** and **the scope** of the project.
 
-- document real-world behavior of Android mobile networking
-- analyze ADB limitations when controlling radio state
-- explain why IP rotation is inconsistent or impossible under CGNAT
-- preserve technical evidence and reasoning
-- allow future continuation of the research without restarting from zero
+***
 
-This is **not** a how-to guide for forcing IP changes.
+## General context
 
----
+There is a common belief that when airplane mode is toggled on and off on a mobile phone, the carrier automatically assigns a new public IP address.
 
-## What this project is about
+This project was created to challenge that assumption from a technical perspective, using a concrete scenario:
 
-The project investigates whether it is possible to force a change of
-public IPv4 address by controlling an Android device (USB tethering)
-**exclusively via ADB**, without root access or system-level privileges.
+> An Android phone used as a modem (USB tethering), controlled exclusively from a PC via ADB, with no root access.
 
-The focus is on:
+The research does not assume outcomes.
+It documents what **actually happens** at the radio, system, and network levels.
 
-- Android radio lifecycle
-- differences between logical toggles and physical radio detach
-- operator-controlled session persistence
-- CGNAT behavior and misconceptions
+***
 
----
+## Central research question
 
-## What this project is NOT
+The investigation is organized around a main question:
 
-This project does **not** aim to:
+> Is it possible to force a public IPv4 IP rotation by fully controlling a mobile data connection on an Android device **only via ADB**, without system privileges?
 
-- bypass carrier restrictions
-- provide anonymity or IP spoofing
-- exploit vulnerabilities
-- defeat CGNAT mechanisms
+From this, other questions follow:
 
-The goal is **understanding, not evasion**.
+- Can ADB reproduce the behavior of the system’s manual (UI) toggle?
+- What differences exist between a logical change and a physical radio change?
+- What evidence does the system leave when a real renegotiation occurs?
+- Why do some reconnections change the IP while others do not?
 
----
+***
 
-## Documentation structure
+## Initial hypothesis
 
-This Wiki is organized as a set of focused technical documents:
+The starting hypothesis was:
 
-- **Context & Research Overview**  
-  Project motivation, hypothesis, and conclusions.
+> If the mobile connection is fully torn down and then re-established, the carrier should assign a new public IP.
 
-- **ADB vs System UI Behavior**  
-  Why ADB toggles do not replicate manual airplane mode behavior.
+The research aims to validate or refute this hypothesis, not confirm it for convenience.
 
-- **Radio Logs & Evidence**  
-  Interpreting `logcat -b radio` and identifying real detach/attach events.
+***
 
-- **CGNAT and IP Persistence**  
-  Why IPs remain sticky despite reconnections.
+## Real-world technical test environment
 
-- **Architectural Limits**  
-  What cannot be controlled without system privileges.
+All documented tests were performed in a real environment, not a simulation:
 
-- **Future Research Paths**  
-  Documented but unimplemented investigation directions.
+- **Device:** Redmi Note 13 Pro Plus
+- **Operating system:** HyperOS (MIUI-based)
+- **Carrier:** Mobile IPv4 network under CGNAT
+- **Connection mode:** USB tethering
+- **Host machine:** Windows
+- **Root access:** No
+- **ADB:** enabled with *USB debugging (security settings)*
 
-Each page is designed to be read independently.
+This environment defines the observed technical limits.
+Results may vary across devices or carriers.
 
----
+***
 
-## Intended audience
+## Methodological approach
 
-This Wiki is written for:
+The project adopts an **evidence-based observation** approach, not assumptions.
 
-- developers with Android or networking background
-- security researchers
-- technically curious readers who want **real explanations**
+Priority was given to:
 
-Basic Android and networking knowledge is assumed.
+- Reproducibility of tests.
+- Controlled log capture.
+- Comparison across scenarios.
+- Interpretation of internal system behavior.
 
----
+Conclusions are based on:
 
-## Ethical note
+- Observable events.
+- System states.
+- Carrier behavior.
 
-All tests were conducted on owned hardware and networks.
-No attempts were made to disrupt services or evade controls.
+Not on theoretical expectations.
 
----
+***
 
-_Last updated: initial Wiki structure_
+## Key finding
+
+The core result of the research is:
+
+> **Connectivity control via ADB does not reproduce the same internal flow as Android’s manual system toggle.**
+
+In many cases:
+
+- The radio does not fully detach.
+- The carrier session remains.
+- The public IP does not change.
+
+This finding reframes the problem: it is not about “rotating an IP”, but about **understanding what constitutes a real disconnection**.
+
+***
+
+## Carrier role and CGNAT
+
+A determining factor identified is the carrier’s use of **CGNAT**.
+
+This implies:[1]
+
+- Shared public IP addresses.
+- Persistent sessions.
+- Reuse of network context.
+- Port changes without IP changes.
+
+Under CGNAT, many reconnections do not invalidate the session, even if the device appears locally disconnected.
+
+***
+
+## Identified limits
+
+During the research, clear limits were identified:
+
+- ADB is sandboxed by design.
+- Deep radio control requires system permissions.
+- Internal Telephony APIs are not accessible without privileges.
+- The RIL is proprietary and OEM-dependent.
+- The carrier ultimately controls IP assignment.
+
+These limits are not project failures; they are **architectural decisions of the Android ecosystem**.
+
+***
+
+## Research scope
+
+This project documents:
+
+- What can be observed and controlled.
+- What cannot be forced without additional privileges.
+- Why certain approaches fail.
+
+It does not attempt to:
+
+- Bypass controls.
+- Exploit vulnerabilities.
+- Provide anonymity solutions.
+
+***
+
+## Wiki continuity
+
+From this point forward, the next sections go deeper into:
+
+- Technical differences between manual toggle and ADB.
+- Radio log analysis as evidence.
+- Carrier behavior under CGNAT.
+- Architectural limits of the system.
+
+This document should be read as the **conceptual foundation** for the rest of the Wiki.
+
+***
+
+_Last update: Initial research context_
