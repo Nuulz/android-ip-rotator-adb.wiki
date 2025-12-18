@@ -89,11 +89,6 @@ Basic Android and networking knowledge is assumed.
 
 ---
 
-## How to continue this research
-
-If you are continuing this work later or in another context,
-start with:
-
 > **Context & Research Overview**
 
 This page establishes the mental model required for all other sections.
