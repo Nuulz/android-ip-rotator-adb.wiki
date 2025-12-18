@@ -89,12 +89,6 @@ Basic Android and networking knowledge is assumed.
 
 ---
 
-> **Context & Research Overview**
-
-This page establishes the mental model required for all other sections.
-
----
-
 ## Ethical note
 
 All tests were conducted on owned hardware and networks.
