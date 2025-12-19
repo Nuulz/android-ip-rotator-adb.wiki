@@ -1,169 +1,221 @@
 # Context and overview of the research
 
-## Purpose of this section
+> This page establishes the **conceptual and technical framework** of the **Android IP Rotator (ADB)** project. 
 
-This page establishes the **conceptual and technical framework** of the **Android IP Rotator (ADB)** project.
+---
 
-Its goal is for any technical person who lands here to be able to:
+## Table of contents
+- [Purpose](#purpose)
+- [General context](#general-context)
+- [Central research question](#central-research-question)
+- [Initial hypothesis](#initial-hypothesis)
+- [Real-world technical test environment](#real-world-technical-test-environment)
+- [Methodological approach](#methodological-approach)
+- [Key finding](#key-finding)
+- [Carrier role and CGNAT](#carrier-role-and-cgnat)
+- [Identified limits](#identified-limits)
+- [Research scope](#research-scope)
+- [Wiki continuity](#wiki-continuity)
 
-- Understand the real problem being investigated
-- Know the initial hypotheses.
-- Understand the test environment.
-- Correctly interpret the conclusions.
-- Continue the research without redoing prior work.
+---
 
-This section does not describe tools or specific commands; it defines **the why** and **the scope** of the project.
+<a id="purpose"></a>
+<details open>
+<summary><strong>Purpose</strong></summary>
 
-***
+This page establishes the **conceptual and technical framework** of the **Android IP Rotator (ADB)** project. 
 
-## General context
+Its goal is for any technical person who lands here to be able to: 
+- Understand the real problem being investigated. 
+- Know the initial hypotheses. 
+- Understand the test environment. 
+- Correctly interpret the conclusions. 
+- Continue the research without redoing prior work. 
 
-There is a common belief that when airplane mode is toggled on and off on a mobile phone, the carrier automatically assigns a new public IP address.
+This section does not describe tools or specific commands; it defines **the why** and **the scope** of the project. 
 
-This project was created to challenge that assumption from a technical perspective, using a concrete scenario:
+</details>
 
-> An Android phone used as a modem (USB tethering), controlled exclusively from a PC via ADB, with no root access.
+---
 
-The research does not assume outcomes.
-It documents what **actually happens** at the radio, system, and network levels.
+<a id="general-context"></a>
+<details open>
+<summary><strong>General context</strong></summary>
 
-***
+There is a common belief that when airplane mode is toggled on and off on a mobile phone, the carrier automatically assigns a new public IP address. 
 
-## Central research question
+This project was created to challenge that assumption from a technical perspective, using a concrete scenario: 
 
-The investigation is organized around a main question:
+> An Android phone used as a modem (USB tethering), controlled exclusively from a PC via ADB, with no root access. 
 
-> Is it possible to force a public IPv4 IP rotation by fully controlling a mobile data connection on an Android device **only via ADB**, without system privileges?
+The research does not assume outcomes. 
+It documents what **actually happens** at the radio, system, and network levels. 
 
-From this, other questions follow:
+</details>
 
-- Can ADB reproduce the behavior of the system’s manual (UI) toggle?
-- What differences exist between a logical change and a physical radio change?
-- What evidence does the system leave when a real renegotiation occurs?
-- Why do some reconnections change the IP while others do not?
+---
 
-***
+<a id="central-research-question"></a>
+<details open>
+<summary><strong>Central research question</strong></summary>
 
-## Initial hypothesis
+The investigation is organized around a main question: 
 
-The starting hypothesis was:
+> Is it possible to force a public IPv4 IP rotation by fully controlling a mobile data connection on an Android device **only via ADB**, without system privileges? 
 
-> If the mobile connection is fully torn down and then re-established, the carrier should assign a new public IP.
+From this, other questions follow: [conversation_history:1]
+- Can ADB reproduce the behavior of the system’s manual (UI) toggle? 
+- What differences exist between a logical change and a physical radio change? 
+- What evidence does the system leave when a real renegotiation occurs? 
+- Why do some reconnections change the IP while others do not? 
 
-The research aims to validate or refute this hypothesis, not confirm it for convenience.
+</details>
 
-***
+---
 
-## Real-world technical test environment
+<a id="initial-hypothesis"></a>
+<details open>
+<summary><strong>Initial hypothesis</strong></summary>
 
-All documented tests were performed in a real environment, not a simulation:
+The starting hypothesis was: 
 
-- **Device:** Redmi Note 13 Pro Plus
-- **Operating system:** HyperOS (MIUI-based)
-- **Carrier:** Mobile IPv4 network under CGNAT
-- **Connection mode:** USB tethering
-- **Host machine:** Windows
+> If the mobile connection is fully torn down and then re-established, the carrier should assign a new public IP. 
+
+The research aims to validate or refute this hypothesis, not confirm it for convenience. 
+
+</details>
+
+---
+
+<a id="real-world-technical-test-environment"></a>
+<details open>
+<summary><strong>Real-world technical test environment</strong></summary>
+
+All documented tests were performed in a real environment, not a simulation: 
+
+- **Device:** Redmi Note 13 Pro Plus 
+- **Operating system:** HyperOS (MIUI-based) 
+- **Carrier:** Mobile IPv4 network under CGNAT 
+- **Connection mode:** USB tethering 
+- **Host machine:** Windows 
 - **Root access:** No
-- **ADB:** enabled with *USB debugging (security settings)*
+- **ADB:** enabled with *USB debugging (security settings)* 
 
-This environment defines the observed technical limits.
-Results may vary across devices or carriers.
+This environment defines the observed technical limits. 
+Results may vary across devices or carriers. 
 
-***
+</details>
 
-## Methodological approach
+---
 
-The project adopts an **evidence-based observation** approach, not assumptions.
+<a id="methodological-approach"></a>
+<details open>
+<summary><strong>Methodological approach</strong></summary>
 
-Priority was given to:
+The project adopts an **evidence-based observation** approach, not assumptions. 
 
-- Reproducibility of tests.
-- Controlled log capture.
-- Comparison across scenarios.
-- Interpretation of internal system behavior.
+Priority was given to: 
+- Reproducibility of tests. 
+- Controlled log capture. 
+- Comparison across scenarios. 
+- Interpretation of internal system behavior. 
 
-Conclusions are based on:
+Conclusions are based on: 
+- Observable events. 
+- System states. 
+- Carrier behavior. 
 
-- Observable events.
-- System states.
-- Carrier behavior.
+Not on theoretical expectations. 
 
-Not on theoretical expectations.
+</details>
 
-***
+---
 
-## Key finding
+<a id="key-finding"></a>
+<details open>
+<summary><strong>Key finding</strong></summary>
 
-The core result of the research is:
+The core result of the research is: 
 
-> **Connectivity control via ADB does not reproduce the same internal flow as Android’s manual system toggle.**
+> **Connectivity control via ADB does not reproduce the same internal flow as Android’s manual system toggle.** 
 
-In many cases:
+In many cases: 
+- The radio does not fully detach. 
+- The carrier session remains. 
+- The public IP does not change. 
 
-- The radio does not fully detach.
-- The carrier session remains.
-- The public IP does not change.
+This finding reframes the problem: it is not about “rotating an IP”, but about **understanding what constitutes a real disconnection**. 
 
-This finding reframes the problem: it is not about “rotating an IP”, but about **understanding what constitutes a real disconnection**.
+</details>
 
-***
+---
 
-## Carrier role and CGNAT
+<a id="carrier-role-and-cgnat"></a>
+<details open>
+<summary><strong>Carrier role and CGNAT</strong></summary>
 
-A determining factor identified is the carrier’s use of **CGNAT**.
+A determining factor identified is the carrier’s use of **CGNAT**. 
+This implies: 
+- Shared public IP addresses. 
+- Persistent sessions. 
+- Reuse of network context. 
+- Port changes without IP changes. 
 
-This implies:[1]
+Under CGNAT, many reconnections do not invalidate the session, even if the device appears locally disconnected. 
 
-- Shared public IP addresses.
-- Persistent sessions.
-- Reuse of network context.
-- Port changes without IP changes.
+</details>
 
-Under CGNAT, many reconnections do not invalidate the session, even if the device appears locally disconnected.
+---
 
-***
+<a id="identified-limits"></a>
+<details open>
+<summary><strong>Identified limits</strong></summary>
 
-## Identified limits
+During the research, clear limits were identified: 
+- ADB is sandboxed by design. 
+- Deep radio control requires system permissions. 
+- Internal Telephony APIs are not accessible without privileges. 
+- The RIL is proprietary and OEM-dependent. 
+- The carrier ultimately controls IP assignment. 
 
-During the research, clear limits were identified:
+These limits are not project failures; they are **architectural decisions of the Android ecosystem**. 
 
-- ADB is sandboxed by design.
-- Deep radio control requires system permissions.
-- Internal Telephony APIs are not accessible without privileges.
-- The RIL is proprietary and OEM-dependent.
-- The carrier ultimately controls IP assignment.
+</details>
 
-These limits are not project failures; they are **architectural decisions of the Android ecosystem**.
+---
 
-***
+<a id="research-scope"></a>
+<details open>
+<summary><strong>Research scope</strong></summary>
 
-## Research scope
+This project documents: 
+- What can be observed and controlled. 
+- What cannot be forced without additional privileges. 
+- Why certain approaches fail. 
 
-This project documents:
+It does not attempt to: 
+- Bypass controls. 
+- Exploit vulnerabilities. 
+- Provide anonymity solutions. 
 
-- What can be observed and controlled.
-- What cannot be forced without additional privileges.
-- Why certain approaches fail.
+</details>
 
-It does not attempt to:
+---
 
-- Bypass controls.
-- Exploit vulnerabilities.
-- Provide anonymity solutions.
+<a id="wiki-continuity"></a>
+<details open>
+<summary><strong>Wiki continuity</strong></summary>
 
-***
+From this point forward, the next sections go deeper into: 
+- Technical differences between manual toggle and ADB. 
+- Radio log analysis as evidence. 
+- Carrier behavior under CGNAT. 
+- Architectural limits of the system. 
 
-## Wiki continuity
+This document should be read as the **conceptual foundation** for the rest of the Wiki. 
 
-From this point forward, the next sections go deeper into:
+</details>
 
-- Technical differences between manual toggle and ADB.
-- Radio log analysis as evidence.
-- Carrier behavior under CGNAT.
-- Architectural limits of the system.
+---
 
-This document should be read as the **conceptual foundation** for the rest of the Wiki.
-
-***
-
-_Last update: Initial research context_
+_Last update: Initial research context_ 
